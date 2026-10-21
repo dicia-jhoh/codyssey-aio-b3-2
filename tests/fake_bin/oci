@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""테스트용 가짜 oci CLI — 클라우드에 아무것도 만들지 않는다.
+
+받은 인자를 FAKE_OCI_LOG 에 JSON 한 줄로 남기고, --raw-output 조회에는 그럴듯한 값을 돌려준다.
+FAKE_OCI_FAIL_ON 에 적은 글자가 명령에 들어 있으면 실패(exit 1)해 중간 실패를 흉내 낸다.
+"""
+import json
+import os
+import sys
+
+args = sys.argv[1:]
+line = " ".join(args)
+log = os.environ["FAKE_OCI_LOG"]
+with open(log, "a", encoding="utf-8") as f:
+    f.write(json.dumps(args, ensure_ascii=False) + "\n")
+with open(log, encoding="utf-8") as f:
+    n = sum(1 for _ in f)
+
+fail_on = os.environ.get("FAKE_OCI_FAIL_ON")
+if fail_on and fail_on in line:
+    print(f"ServiceError: fake failure on '{fail_on}'", file=sys.stderr)
+    sys.exit(1)
+
+if "--raw-output" in args:
+    query = args[args.index("--query") + 1]
+    if "availability-domain" in args:
+        print("Uocm:AP-SEOUL-1-AD-1")
+    elif "public-ip" in query or "ip-address" in query:
+        print("198.51.100.10")
+    else:
+        # 명령 앞 두 낱말(예: network vcn)로 종류를 붙여 어느 단계 값인지 보이게 한다
+        kind = args[3] if args[:2] == ["--region", "ap-seoul-1"] else "x"
+        print(f"ocid1.{kind}.oc1.fake{n}")
