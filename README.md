@@ -7,7 +7,7 @@
 ![Mission](https://img.shields.io/badge/Mission-B3--1%20%C2%B7%20185015-222222)
 ![Cloud](https://img.shields.io/badge/Cloud-OCI%20ap--seoul--1%20(AWS%20대체)-C74634)
 ![Status](https://img.shields.io/badge/상태-실측%20전%20초안%20·%20리소스%200개-FFB000)
-![Tests](https://img.shields.io/badge/tests-49%20passed-2EA44F)
+![Tests](https://img.shields.io/badge/tests-51%20passed-2EA44F)
 ![Shell](https://img.shields.io/badge/scripts-bash%20·%20oci%20CLI-4EAA25?logo=gnubash&logoColor=white)
 ![Bonus](https://img.shields.io/badge/Bonus-2번%20절차서만(⏳)%20·%201번%20안%20함-6A6A6A)
 
@@ -86,14 +86,14 @@ AI/SW 기초 · 클라우드와 AI API
    ```
    🆘 `scripts` 가 안 보이면 다른 폴더에 있는 것이다. 압축 푼 폴더를 다시 끌어다 놓는다.
 
-2. **테스트를 돌린다.** 스크립트·설정·정책이 원문 규칙(80 만 전체 공개, 22 는 내 IP, 관리자 권한 없음 …)을 지키는지 49가지를 확인한다. 클라우드에는 아무것도 보내지 않는다.
+2. **테스트를 돌린다.** 스크립트·설정·정책이 원문 규칙(80 만 전체 공개, 22 는 내 IP, 관리자 권한 없음 …)을 지키는지 51가지를 확인한다. 클라우드에는 아무것도 보내지 않는다.
    ```bash
    # 테스트 실행 (Windows 는 python -m unittest)
    python3 -m unittest
    ```
    👀 마지막 세 줄이 이렇게 나오면 성공이다(시간 숫자는 컴퓨터마다 다르다).
    ```text
-   Ran 49 tests in 5.748s
+   Ran 51 tests in 6.377s
 
    OK
    ```
@@ -502,11 +502,11 @@ python3 -m unittest -v
 
 | 파일 | 개수 | 무엇을 |
 |---|---|---|
-| `tests/test_provision.py` | 21 | 셸 문법(`bash -n`), 미리보기 순서·리전·셸 환경 변수에 안 흔들림·값 없는 옵션 거부·태그는 인프라에만, NSG 규칙, SSH 대역 거부, 빈 보안 목록, 라우트, 정책 문장 = 파일, 가짜 oci 로 `--apply` 시 OCID 연결·상태 파일·재실행 거부·중간 실패·oci 없음 |
+| `tests/test_provision.py` | 22 | 셸 문법(`bash -n`), 미리보기 순서·리전·셸 환경 변수에 안 흔들림·값 없는 옵션 거부·태그는 인프라에만·reserve-ip 순서, NSG 규칙, SSH 대역 거부, 빈 보안 목록, 라우트, 정책 문장 = 파일, 가짜 oci 로 `--apply` 시 OCID 연결·상태 파일·재실행 거부·중간 실패·oci 없음 |
 | `tests/test_config.py` | 12 | cloud-init 첫 줄·탭 없음·`/health`·iptables 멱등, ruby YAML 파싱·runcmd 순서·셸 조각 문법, 정책 범위·금지 단어 |
-| `tests/test_verify_cleanup.py` | 16 | verify.sh 로컬 리허설 8가지(ssh 비정상 종료·값 없는 `--ssh` 포함), cleanup 역순·실행·중단 후 재개·AD 없으면 삭제 전 멈춤·iam 조회·상태 파일이 셸 변수를 못 덮음 |
+| `tests/test_verify_cleanup.py` | 17 | verify.sh 로컬 리허설 8가지(ssh 비정상 종료·값 없는 `--ssh` 포함), cleanup 역순·실행·중단 후 재개·AD 없으면 삭제 전 멈춤·예약 IP 해제·iam 조회·상태 파일이 셸 변수를 못 덮음 |
 
-결과: **49개 통과**(Python 3.14.8, Linux). 실측 전이라 **클라우드에서의 동작은 이 테스트가 증명하지 않는다** — `oci` 명령 이름·인자는 OCI CLI 문서 기준이고 실측 때 확인한다(⏳).
+결과: **51개 통과**(Python 3.14.8, Linux). 실측 전이라 **클라우드에서의 동작은 이 테스트가 증명하지 않는다** — `oci` 명령 이름·인자는 OCI CLI 문서 기준이고 실측 때 확인한다(⏳).
 
 ## 🎁 보너스
 
@@ -589,7 +589,7 @@ B3-1/
 │   ├── cleanup.sh            ← 지우기(infra · iam), 역순, 기본 미리보기
 │   ├── verify.sh             ← 외부 (B)(A) 검증 + --ssh 인스턴스 안 점검
 │   └── lib.sh                ← 두 스크립트 공용(미리보기/실행, 상태 파일)
-└── tests/                    ← unittest 49개, 가짜 oci·ssh
+└── tests/                    ← unittest 51개, 가짜 oci·ssh
 ```
 
 다이어그램을 고쳤으면 Mermaid CLI 로 다시 그린다(이 PC 에서는 시스템 Chromium 을 쓰는 설정 `pptr.json` 으로 렌더했다).
