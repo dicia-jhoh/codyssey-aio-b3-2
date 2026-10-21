@@ -1,0 +1,38 @@
+%% B3-1 아키텍처 — OCI 서울 리전. 괄호 안은 원문(AWS) 이름. 렌더 명령은 README 「다이어그램」 절
+flowchart TB
+    user["🌍 인터넷 사용자<br/>브라우저 · curl"]
+    me["💻 내 PC<br/>공인 IP = MY_IP"]
+    ext["📦 인터넷 서버<br/>apt 저장소 · example.com"]
+
+    subgraph region["OCI 서울 리전 ap-seoul-1 · 구획 codyssey-b31"]
+        igw["🚪 Internet Gateway b31-igw<br/>(= AWS Internet Gateway)"]
+        subgraph vcn["VCN b31-vcn 10.0.0.0/16 (= AWS VPC)"]
+            rt["🧭 Route Table b31-rt-public<br/>0.0.0.0/0 → b31-igw"]
+            sl["📋 Security List b31-sl-empty<br/>규칙 0개<br/>(기본 목록의 22 전체 공개를 안 쓴다)"]
+            subgraph subnet["Public Subnet b31-subnet-public 10.0.1.0/24"]
+                nsg["🛡️ NSG b31-nsg-web (= AWS Security Group)<br/>IN tcp 80 ← 0.0.0.0/0<br/>IN tcp 22 ← MY_IP/32<br/>OUT all → 0.0.0.0/0"]
+                vm["🖥️ Compute 인스턴스 b31-web (= AWS EC2)<br/>VM.Standard.E2.1.Micro · Ubuntu 24.04<br/>공인 IP x.x.x.x ↔ 사설 IP 10.0.1.x<br/>VM iptables: 80 ACCEPT (REJECT 줄보다 위)<br/>nginx :80 → / Hello Cloud · /health OK"]
+            end
+        end
+        bv[("💾 부트 볼륨 50GB<br/>(= AWS EBS)")]
+    end
+
+    user -- "(1) HTTP :80 → 공인 IP" --> igw
+    me -- "(1) SSH :22 · 내 IP만" --> igw
+    igw -- "(2) 공인 IP → 사설 IP" --> nsg
+    nsg -- "(3) 80·22 만 통과" --> vm
+    vm -. "(4) 나가는 길" .-> rt
+    rt -. "(5) 0.0.0.0/0" .-> igw
+    igw -. "(6) apt · curl example.com" .-> ext
+    rt --- subnet
+    sl --- subnet
+    vm === bv
+
+    classDef net fill:#E8F1FB,stroke:#3B73B9,color:#14365E
+    classDef sec fill:#FDEDEE,stroke:#C8414B,color:#5E1419
+    classDef host fill:#EAF6EC,stroke:#2E8B57,color:#123D24
+    classDef outside fill:#F4F4F4,stroke:#777,color:#222
+    class igw,rt net
+    class sl,nsg sec
+    class vm,bv host
+    class user,me,ext outside
