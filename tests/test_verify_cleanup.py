@@ -169,6 +169,26 @@ class CleanupTest(TempDirMixin, unittest.TestCase):
         self.assertIn(st["VCN_ID"], calls[-2])
         self.assertEqual(set(self.state_dict()), {"COMPARTMENT_ID"})
 
+    def test_reserve_ip_then_cleanup_releases_it_and_empties_state(self):
+        self.provision()
+        r = run_script("provision.sh", "reserve-ip", "--apply", fake_oci=True, env=self.fake_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            [verb(a) for a in read_log(self.log)],
+            ["compute instance list-vnics", "network private-ip list", "network public-ip get",
+             "network public-ip delete", "network public-ip create", "network public-ip get"],
+        )
+        st = self.state_dict()
+        self.assertIn("RESERVED_IP_ID", st)
+        self.assertNotIn("EPHEMERAL_IP_ID", st)
+        self.log.unlink()
+        r = run_script("cleanup.sh", "infra", "--apply", fake_oci=True, env=self.fake_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        released = [a for a in read_log(self.log) if verb(a) == "network public-ip delete"]
+        self.assertEqual(len(released), 1)
+        self.assertIn(st["RESERVED_IP_ID"], released[0])
+        self.assertEqual(set(self.state_dict()), {"COMPARTMENT_ID"})
+
     def test_failure_keeps_undeleted_ids_and_rerun_resumes(self):
         st = self.provision()
         env = self.fake_env(FAKE_OCI_FAIL_ON="internet-gateway delete")

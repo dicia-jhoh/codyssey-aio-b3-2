@@ -91,8 +91,8 @@ stage_infra() {
     "query all resources where (freeformTags.key = 'project' && freeformTags.value = 'codyssey-b31') && lifecycleState != 'TERMINATED' && lifecycleState != 'DELETED'" \
     --query 'data.items[]."display-name"'
   if ((APPLY)); then
-    state_unset AD
-    state_unset IMAGE_ID
+    # 조회용으로만 적어 둔 값도 비운다(reserve-ip 가 남긴 VNIC·사설 IP 번호 포함)
+    for k in AD IMAGE_ID VNIC_ID PRIVATE_IP_ID; do state_unset "$k"; done
   fi
   printf '\n남은 것: 구획·정책(관리자가 cleanup.sh iam), 콘솔에서 만든 사용자·그룹\n'
 }

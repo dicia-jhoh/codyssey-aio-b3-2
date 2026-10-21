@@ -154,6 +154,15 @@ class ProvisionDryRunTest(TempDirMixin, unittest.TestCase):
             if verb(a).endswith((" create", " launch")):
                 self.assertEqual(arg(a, "--freeform-tags"), '{"project":"codyssey-b31"}', verb(a))
 
+    def test_reserve_ip_plan(self):
+        cmds = oci_lines(self.dry("reserve-ip").stdout)
+        self.assertEqual(
+            [verb(a) for a in cmds],
+            ["compute instance list-vnics", "network private-ip list", "network public-ip get",
+             "network public-ip delete", "network public-ip create", "network public-ip get"],
+        )
+        self.assertEqual(arg(cmds[4], "--lifetime"), "RESERVED")
+
     def test_usage_errors_exit_2(self):
         self.assertEqual(run_script("provision.sh").returncode, 2)
         self.assertEqual(run_script("provision.sh", "infra", "--bogus").returncode, 2)
