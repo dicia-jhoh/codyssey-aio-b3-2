@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# 테스트용 가짜 ssh — 인스턴스 대신 FAKE_SSH_OUTPUT 을 원격 출력처럼 돌려준다.
+cat >/dev/null   # verify.sh 가 보내는 원격 스크립트(표준 입력)를 받아 버린다
+printf '%s' "${FAKE_SSH_OUTPUT:-}"
+exit "${FAKE_SSH_RC:-0}"
