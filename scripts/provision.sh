@@ -117,6 +117,8 @@ stage_infra() {
     capture COMPARTMENT_ID 'data[0].id' iam compartment list \
       --compartment-id "$TENANCY_OCID" --name "$COMPARTMENT_NAME" --lifecycle-state ACTIVE
   fi
+  # 환경 변수로 받은 구획도 상태 파일에 남겨 cleanup.sh 가 같은 구획을 보게 한다
+  if ((APPLY)); then state_set COMPARTMENT_ID "$COMPARTMENT_ID"; fi
 
   step "1/9 가용 도메인·Ubuntu $UBUNTU_VERSION 이미지 고르기"
   capture AD 'data[0].name' iam availability-domain list --compartment-id "$COMPARTMENT_ID"

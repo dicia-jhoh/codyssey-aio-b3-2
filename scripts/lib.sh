@@ -63,6 +63,26 @@ capture() {
   fi
 }
 
+# find_id VAR QUERY ARGS... — capture 와 같지만 결과가 비면 멈추지 않고 VAR 를 비워 둔다.
+# 정리할 때 "이미 지워져서 없음"을 실패로 보지 않기 위해 쓴다.
+find_id() {
+  local var=$1 query=$2 val
+  shift 2
+  show_cmd "$@" --query "$query" --raw-output
+  if ((APPLY)); then
+    val=$(oci --region "$REGION" "$@" --query "$query" --raw-output) ||
+      die "$var 조회가 실패했다(위 + 줄)"
+    if [[ -z $val || $val == null ]]; then
+      printf '  → %s 없음\n' "$var"
+      return 0
+    fi
+    printf -v "$var" '%s' "$val"
+    printf '  → %s=%s\n' "$var" "$val"
+  else
+    printf -v "$var" '<%s>' "$var"
+  fi
+}
+
 # 상태 파일: KEY=값 한 줄씩. source 하지 않고 형식이 맞는 줄만 읽는다(코드 실행 방지).
 state_set() {
   local key=$1 val=$2 tmp
