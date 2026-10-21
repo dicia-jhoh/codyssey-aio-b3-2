@@ -1,0 +1,11 @@
+# provision.sh 가 만든 OCID 상태 파일 — 계정 식별자라 커밋하지 않는다
+.b31-state.env
+*.state.env
+# SSH 개인키·OCI API 키는 절대 커밋하지 않는다
+*.pem
+*.key
+id_*
+!id_*.pub
+# 파이썬 캐시
+__pycache__/
+*.pyc
