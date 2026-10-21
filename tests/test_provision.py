@@ -1,9 +1,11 @@
 """provision.sh — 미리보기 순서·보안 규칙, 가짜 oci 로 --apply 흐름(OCID 가 다음 명령으로 이어지나)."""
 
 import json
+import os
 import shutil
 import subprocess
 import unittest
+from unittest import mock
 
 from tests.helpers import REPO, SCRIPTS, TempDirMixin, arg, oci_lines, read_log, run_script, verb
 
@@ -47,6 +49,14 @@ class ProvisionDryRunTest(TempDirMixin, unittest.TestCase):
         self.dry("iam")
         self.assertEqual(read_log(self.log), [])
         self.assertFalse(self.state.exists())
+
+    def test_inherited_shell_settings_do_not_change_plan(self):
+        # OCR 지적 재현: 셸에 COMPARTMENT_ID·REGION 이 export 돼 있으면 순서·리전 단언이 깨졌다
+        with mock.patch.dict(os.environ, {"COMPARTMENT_ID": "ocid1.compartment.x",
+                                          "REGION": "us-ashburn-1"}):
+            r = self.dry("infra", "--my-ip", "203.0.113.7")
+        self.assertEqual([verb(a) for a in oci_lines(r.stdout)], INFRA_ORDER)
+        self.assertIn("--region ap-seoul-1", r.stdout)
 
     def test_every_command_targets_seoul(self):
         r = self.dry("infra", "--my-ip", "203.0.113.7")

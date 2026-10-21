@@ -10,12 +10,15 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "scripts"
 FAKE_BIN = REPO / "tests" / "fake_bin"
+SCRIPT_INPUTS = ("OCI_TENANCY", "TENANCY_OCID", "COMPARTMENT_ID", "REGION", "STATE_FILE", "SSH_KEY")
 
 
 def run_script(name, *args, env=None, fake_oci=False, cwd=None):
     """scripts/<name> 을 bash 로 돌린다. fake_oci=True 면 가짜 oci 를 PATH 맨 앞에 둔다."""
     full_env = dict(os.environ)
-    full_env.pop("OCI_TENANCY", None)  # 테스트가 사는 셸 환경에 기대지 않는다
+    # 스크립트가 읽는 설정 변수는 테스트가 사는 셸에서 물려받지 않는다(Cloud Shell 등에서도 같은 결과)
+    for var in SCRIPT_INPUTS:
+        full_env.pop(var, None)
     if fake_oci:
         full_env["PATH"] = f"{FAKE_BIN}{os.pathsep}{full_env['PATH']}"
     full_env.update(env or {})

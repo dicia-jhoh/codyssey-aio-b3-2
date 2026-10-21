@@ -10,7 +10,8 @@
 #   - Object Storage(S3 대응)·Database(RDS 대응)·IAM 관리·all-resources 는 한 줄도 없다.
 #   - 관리자 그룹(Administrators)에 사용자를 넣지 않는다(AdministratorAccess 대응 금지).
 
-# 구획 목록 보기 — 콘솔 구획 선택 상자와 provision.sh 의 이름→OCID 조회에 필요(이름만 보인다)
+# 구획 목록 보기 — 콘솔 구획 선택 상자와 provision.sh 의 이름→OCID 조회에 필요(이름만 보인다).
+# 가용 도메인 목록(ListAvailabilityDomains)도 같은 COMPARTMENT_INSPECT 권한으로 열린다.
 Allow group b31-operators to inspect compartments in tenancy
 
 # 네트워크(VPC·서브넷·IGW·라우트 테이블·보안 목록·NSG·공인 IP 대응) — 실습 구획 안에서만

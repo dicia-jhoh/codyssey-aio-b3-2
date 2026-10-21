@@ -98,12 +98,19 @@ state_unset() {
   grep -v "^$key=" "$STATE_FILE" >"$tmp" || true
   mv "$tmp" "$STATE_FILE"
 }
+# 상태 파일이 채울 수 있는 이름은 이 목록뿐이다 — PATH·REGION 같은 셸 변수를 덮지 못하게 한다
+STATE_KEYS=" COMPARTMENT_ID POLICY_ID AD IMAGE_ID VCN_ID IGW_ID RT_ID SL_ID SUBNET_ID NSG_ID
+  INSTANCE_ID PUBLIC_IP VNIC_ID PRIVATE_IP_ID EPHEMERAL_IP_ID RESERVED_IP_ID "
 state_load() {
-  local line
+  local line key val
   [[ -f $STATE_FILE ]] || return 0
   while IFS= read -r line || [[ -n $line ]]; do
-    if [[ $line =~ ^([A-Z][A-Z0-9_]*)=([A-Za-z0-9._:@/-]+)$ ]]; then
-      printf -v "${BASH_REMATCH[1]}" '%s' "${BASH_REMATCH[2]}"
+    [[ $line =~ ^([A-Z][A-Z0-9_]*)=([A-Za-z0-9._:@/-]+)$ ]] || continue
+    key=${BASH_REMATCH[1]} val=${BASH_REMATCH[2]}   # 다음 =~ 가 BASH_REMATCH 를 덮기 전에 꺼낸다
+    if [[ $STATE_KEYS =~ [[:space:]]$key[[:space:]] ]]; then
+      printf -v "$key" '%s' "$val"
+    else
+      printf '경고: 상태 파일의 모르는 이름 %s 는 무시한다\n' "$key" >&2
     fi
   done <"$STATE_FILE"
 }

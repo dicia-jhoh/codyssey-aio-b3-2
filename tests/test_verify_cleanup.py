@@ -177,6 +177,20 @@ class CleanupTest(TempDirMixin, unittest.TestCase):
              "iam compartment delete"],
         )
 
+    def test_state_file_cannot_override_shell_variables(self):
+        # OCR 지적 재현: 예전엔 상태 파일의 REGION=·PATH= 줄이 그대로 변수를 덮었다
+        self.state.write_text(
+            "REGION=eu-frankfurt-1\nPATH=/nonexistent\nVCN_ID=ocid1.vcn.oc1.keep\n",
+            encoding="utf-8",
+        )
+        r = run_script("cleanup.sh", "infra", fake_oci=True, env=self.fake_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for a in oci_lines(r.stdout):
+            self.assertEqual(a[:2], ["--region", "ap-seoul-1"])
+        self.assertIn("--vcn-id ocid1.vcn.oc1.keep", r.stdout)
+        self.assertIn("모르는 이름 REGION", r.stderr)
+        self.assertIn("모르는 이름 PATH", r.stderr)
+
     def test_usage_errors_exit_2(self):
         self.assertEqual(run_script("cleanup.sh").returncode, 2)
         self.assertEqual(run_script("cleanup.sh", "everything").returncode, 2)
