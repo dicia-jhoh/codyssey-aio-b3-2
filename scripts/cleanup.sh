@@ -54,13 +54,14 @@ del() {
 
 stage_infra() {
   need COMPARTMENT_ID "상태 파일이 없다 — COMPARTMENT_ID=ocid1.compartment... 를 준다"
+  # 2단계에 쓸 AD 를 지우기 전에 확인한다 — 인스턴스만 지우고 멈추면 나머지가 남아 과금된다
+  need AD "상태 파일에 AD 가 없다 — AD=<가용 도메인 이름> 을 함께 준다(oci iam availability-domain list)"
   step "1/10 인스턴스 종료 — 부트 볼륨도 같이 지운다(--preserve-boot-volume false)"
   del INSTANCE_ID compute instance terminate --instance-id @ID@ \
     --preserve-boot-volume false --force --wait-for-state TERMINATED
   if ((APPLY)); then state_unset PUBLIC_IP; fi
 
   step "2/10 부트 볼륨(= AWS EBS)이 남지 않았는지 — 결과가 [] 여야 한다"
-  need AD "상태 파일에 AD 가 없다 — AD=<가용 도메인 이름> 을 준다"
   run bv boot-volume list --compartment-id "$COMPARTMENT_ID" --availability-domain "$AD" \
     --all --query "data[?\"lifecycle-state\"!='TERMINATED'].\"display-name\""
 

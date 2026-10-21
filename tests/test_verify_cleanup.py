@@ -112,6 +112,25 @@ class VerifyLocalRehearsalTest(unittest.TestCase):
         r = self.verify(addr, "--ssh", key, PATH=path, FAKE_SSH_RC="255")
         self.assertIn("[FAIL] SSH 접속 실패(exit 255)", r.stdout)
 
+    def test_ssh_nonzero_exit_fails_even_with_output(self):
+        # OCR 지적 재현: 예전엔 ssh 가 255 로 끝나도 출력이 있으면 PASS 7/7 이었다
+        addr = self.serve("ok")
+        key = os.path.join(os.path.dirname(__file__), "helpers.py")
+        path = f"{FAKE_BIN}{os.pathsep}{os.environ['PATH']}"
+        good = "nginx=active\nlocalhost=200\noutbound=200\niptables80=yes\n"
+        r = self.verify(addr, "--ssh", key, PATH=path, FAKE_SSH_OUTPUT=good, FAKE_SSH_RC="255")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("[FAIL] SSH 접속 실패(exit 255)", r.stdout)
+        self.assertNotIn("[PASS] SSH", r.stdout)
+
+    def test_ssh_flag_without_value_is_usage_error(self):
+        # OCR 지적 재현: 예전엔 맨 끝 --ssh 가 조용히 무시돼 HTTP 2개만 보고 통과했다
+        for args in (["1.2.3.4", "--ssh"], ["1.2.3.4", "--user"], ["1.2.3.4", "--ssh", "--user", "u"]):
+            with self.subTest(args=args):
+                r = self.verify(*args)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn("뒤에 값이 필요하다", r.stderr)
+
 
 class CleanupTest(TempDirMixin, unittest.TestCase):
     def provision(self):
@@ -190,6 +209,18 @@ class CleanupTest(TempDirMixin, unittest.TestCase):
         self.assertIn("--vcn-id ocid1.vcn.oc1.keep", r.stdout)
         self.assertIn("모르는 이름 REGION", r.stderr)
         self.assertIn("모르는 이름 PATH", r.stderr)
+
+    def test_missing_ad_stops_before_any_delete(self):
+        # OCR 지적 재현: 예전엔 인스턴스를 지운 뒤 2단계에서 AD 가 없어 멈춰 나머지가 남았다
+        self.state.write_text(
+            "COMPARTMENT_ID=ocid1.compartment.t\nINSTANCE_ID=ocid1.instance.t\nVCN_ID=ocid1.vcn.t\n",
+            encoding="utf-8",
+        )
+        r = run_script("cleanup.sh", "infra", "--apply", fake_oci=True, env=self.fake_env())
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("AD 가 없다", r.stderr)
+        self.assertEqual(read_log(self.log), [])
+        self.assertIn("INSTANCE_ID", self.state_dict())
 
     def test_usage_errors_exit_2(self):
         self.assertEqual(run_script("cleanup.sh").returncode, 2)

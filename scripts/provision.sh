@@ -41,8 +41,10 @@ while (($#)); do
   case $1 in
     iam | infra | reserve-ip) STAGE=$1 ;;
     --apply) APPLY=1 ;;
-    --my-ip) MY_IP=${2:-}; shift ;;
-    --ssh-key) SSH_KEY=${2:-}; shift ;;
+    --my-ip | --ssh-key)
+      [[ $# -ge 2 && -n $2 && $2 != --* ]] || { usage >&2; DIE_CODE=2 die "$1 뒤에 값이 필요하다"; }
+      if [[ $1 == --my-ip ]]; then MY_IP=$2; else SSH_KEY=$2; fi
+      shift ;;
     -h | --help) usage; exit 0 ;;
     *) usage >&2; DIE_CODE=2 die "모르는 인자: $1" ;;
   esac
@@ -79,18 +81,19 @@ policy_json() {
   printf '[%s]' "$out"
 }
 
+# 구획·정책에는 태그를 붙이지 않는다 — 태그는 cleanup.sh infra 끝의 "남은 인프라 검색" 표식이라,
+# infra 정리 뒤에도 일부러 남겨 두는 IAM 쪽이 섞이면 "비어 있어야 한다"가 거짓이 된다.
 stage_iam() {
   need TENANCY_OCID "Cloud Shell 에서 돌리거나 TENANCY_OCID=ocid1.tenancy... 를 준다"
   step "1/2 구획(compartment) $COMPARTMENT_NAME — 실습 리소스를 한 상자에 모은다"
   capture COMPARTMENT_ID data.id iam compartment create \
     --compartment-id "$TENANCY_OCID" --name "$COMPARTMENT_NAME" \
-    --description "B3-1 실습 구획 — 끝나면 통째로 지운다" \
-    --freeform-tags "$TAGS" --wait-for-state ACTIVE
+    --description "B3-1 실습 구획 — 끝나면 통째로 지운다" --wait-for-state ACTIVE
   step "2/2 최소권한 정책 b31-least-privilege — 그룹 $GROUP_NAME, iam/policy.txt"
   capture POLICY_ID data.id iam policy create \
     --compartment-id "$TENANCY_OCID" --name b31-least-privilege \
     --description "B3-1 실습 그룹 최소권한(실습 구획 한정)" \
-    --statements "$(policy_json)" --freeform-tags "$TAGS" --wait-for-state ACTIVE
+    --statements "$(policy_json)" --wait-for-state ACTIVE
 }
 
 stage_infra() {

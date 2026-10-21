@@ -138,6 +138,22 @@ class ProvisionDryRunTest(TempDirMixin, unittest.TestCase):
         ]
         self.assertEqual(statements, expected)
 
+    def test_flag_without_value_is_usage_error(self):
+        for args in (["infra", "--my-ip"], ["infra", "--ssh-key"], ["infra", "--my-ip", "--apply"]):
+            with self.subTest(args=args):
+                r = run_script("provision.sh", *args)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn("뒤에 값이 필요하다", r.stderr)
+
+    def test_tags_mark_only_infra_resources(self):
+        # OCR 지적 재현: cleanup 마지막 태그 검색이 일부러 남겨 둔 구획·정책까지 잡았다.
+        # 태그는 infra 가 만드는 것에만 붙인다
+        for a in oci_lines(self.dry("iam").stdout):
+            self.assertNotIn("--freeform-tags", a, verb(a))
+        for a in oci_lines(self.dry("infra", "--my-ip", "203.0.113.7").stdout):
+            if verb(a).endswith((" create", " launch")):
+                self.assertEqual(arg(a, "--freeform-tags"), '{"project":"codyssey-b31"}', verb(a))
+
     def test_usage_errors_exit_2(self):
         self.assertEqual(run_script("provision.sh").returncode, 2)
         self.assertEqual(run_script("provision.sh", "infra", "--bogus").returncode, 2)

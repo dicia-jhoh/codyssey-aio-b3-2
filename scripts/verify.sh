@@ -21,8 +21,11 @@ EOF
 TARGET="" KEY="" SSH_USER=ubuntu
 while (($#)); do
   case $1 in
-    --ssh) KEY=${2:-}; shift ;;
-    --user) SSH_USER=${2:-}; shift ;;
+    --ssh | --user)
+      # 값 없이 끝나면 SSH 점검을 조용히 건너뛰게 되므로 사용법 오류로 멈춘다
+      [[ $# -ge 2 && -n $2 && $2 != -* ]] || { usage >&2; echo "오류: $1 뒤에 값이 필요하다" >&2; exit 2; }
+      if [[ $1 == --ssh ]]; then KEY=$2; else SSH_USER=$2; fi
+      shift ;;
     -h | --help) usage; exit 0 ;;
     -*) usage >&2; echo "오류: 모르는 옵션: $1" >&2; exit 2 ;;
     *) [[ -z $TARGET ]] || { usage >&2; echo "오류: HOST 는 하나만" >&2; exit 2; }; TARGET=$1 ;;
@@ -84,7 +87,8 @@ if sudo -n iptables -C INPUT -p tcp --dport 80 -m conntrack --ctstate NEW -j ACC
 REMOTE
   )
   rc=$?
-  if ((rc != 0)) && [[ -z $remote ]]; then
+  # 출력이 일부 왔어도 ssh 가 0 이 아니면 점검을 믿지 않는다(중간에 끊긴 연결 등)
+  if ((rc != 0)); then
     report 0 "SSH 접속 실패(exit $rc) — NSG 22 출발지가 지금 내 IP 인지, 키·사용자 이름을 본다"
   else
     report 1 "SSH 접속 성공 ($SSH_USER@$host)"
