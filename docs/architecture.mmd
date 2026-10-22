@@ -4,7 +4,7 @@ flowchart TB
     me["💻 내 PC<br/>공인 IP = MY_IP"]
     ext["📦 인터넷 서버<br/>apt 저장소 · example.com"]
 
-    subgraph region["OCI 서울 리전 ap-seoul-1 · 구획 codyssey-b31"]
+    subgraph region["OCI 서울 리전 ap-seoul-1 · 구획 codyssey-aio-b31"]
         igw["🚪 Internet Gateway b31-igw<br/>(= AWS Internet Gateway)"]
         subgraph vcn["VCN b31-vcn 10.0.0.0/16 (= AWS VPC)"]
             rt["🧭 Route Table b31-rt-public<br/>0.0.0.0/0 → b31-igw"]

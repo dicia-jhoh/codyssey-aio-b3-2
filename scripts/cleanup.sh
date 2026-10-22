@@ -86,9 +86,9 @@ stage_infra() {
   step "9/10 VCN(= VPC) 삭제 — 기본 라우트 테이블·보안 목록은 VCN 과 함께 사라진다"
   del VCN_ID network vcn delete --vcn-id @ID@ --force --wait-for-state TERMINATED
 
-  step "10/10 태그 project=codyssey-b31 이 붙은 살아 있는 리소스 검색 — 비어 있어야 한다"
+  step "10/10 태그 project=codyssey-aio-b31 이 붙은 살아 있는 리소스 검색 — 비어 있어야 한다"
   run search resource structured-search --query-text \
-    "query all resources where (freeformTags.key = 'project' && freeformTags.value = 'codyssey-b31') && lifecycleState != 'TERMINATED' && lifecycleState != 'DELETED'" \
+    "query all resources where (freeformTags.key = 'project' && freeformTags.value = 'codyssey-aio-b31') && lifecycleState != 'TERMINATED' && lifecycleState != 'DELETED'" \
     --query 'data.items[]."display-name"'
   if ((APPLY)); then
     # 조회용으로만 적어 둔 값도 비운다(reserve-ip 가 남긴 VNIC·사설 IP 번호 포함)

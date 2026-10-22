@@ -8,9 +8,9 @@ STATE_FILE=${STATE_FILE:-$B31_REPO/.b31-state.env}
 APPLY=0                                     # 0 = 미리보기(기본), 1 = 실제 실행(--apply)
 
 # 실습 이름 — iam/policy.txt 의 문장이 이 이름을 그대로 쓰므로 바꾸지 않는다
-COMPARTMENT_NAME=codyssey-b31
+COMPARTMENT_NAME=codyssey-aio-b31
 GROUP_NAME=b31-operators
-TAGS='{"project":"codyssey-b31"}'           # 만든 것마다 붙여 "정리 대상"으로 추적한다
+TAGS='{"project":"codyssey-aio-b31"}'           # 만든 것마다 붙여 "정리 대상"으로 추적한다
 
 die() { printf '오류: %s\n' "$*" >&2; exit "${DIE_CODE:-1}"; }
 step() { printf '\n== %s\n' "$*"; }

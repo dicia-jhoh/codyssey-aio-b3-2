@@ -152,7 +152,7 @@ class ProvisionDryRunTest(TempDirMixin, unittest.TestCase):
             self.assertNotIn("--freeform-tags", a, verb(a))
         for a in oci_lines(self.dry("infra", "--my-ip", "203.0.113.7").stdout):
             if verb(a).endswith((" create", " launch")):
-                self.assertEqual(arg(a, "--freeform-tags"), '{"project":"codyssey-b31"}', verb(a))
+                self.assertEqual(arg(a, "--freeform-tags"), '{"project":"codyssey-aio-b31"}', verb(a))
 
     def test_reserve_ip_plan(self):
         cmds = oci_lines(self.dry("reserve-ip").stdout)

@@ -22,7 +22,7 @@ bash scripts/cleanup.sh iam --apply
 ## 체크리스트
 
 `<…_ID>` 는 저장소 폴더의 `.b31-state.env` 에 적힌 값이다. 콘솔로 확인할 때는 오른쪽 위 리전이 **South Korea Central (Seoul)**,
-왼쪽 구획(Compartment) 선택이 **codyssey-b31** 인지 먼저 본다.
+왼쪽 구획(Compartment) 선택이 **codyssey-aio-b31** 인지 먼저 본다.
 
 | # | 정리 대상 (원문 AWS 이름) | 콘솔에서 확인하는 곳 | 확인 명령 → 기대 결과 | 완료 | 근거 |
 |---|---|---|---|---|---|
@@ -36,10 +36,10 @@ bash scripts/cleanup.sh iam --apply
 | 8 | 인터넷 게이트웨이 b31-igw (Internet Gateway, Detach + 삭제) | 같은 VCN → Internet Gateways | `oci network internet-gateway get --ig-id <IGW_ID> --query 'data."lifecycle-state"'` → `"TERMINATED"` 또는 NotFound | [ ] | ⏳ |
 | 9 | VCN b31-vcn (VPC — 기본 라우트 테이블·보안 목록 포함) | Networking → Virtual Cloud Networks | `oci network vcn list --compartment-id <COMPARTMENT_ID>` → 목록에 없음 | [ ] | ⏳ |
 | 10 | NAT Gateway · Load Balancer(ELB/ALB) · DB(RDS) | Networking → NAT Gateways / Load Balancers, Oracle Database | **만들지 않았다**(VCN 마법사를 쓰지 않은 이유 — 마법사는 NAT·Service Gateway·사설 서브넷을 같이 만든다). 11번 검색으로 0건을 확인 | [ ] | ⏳ |
-| 11 | 태그 `project=codyssey-b31` 로 남은 것 전체 | 상단 검색창 | `cleanup.sh infra` 10단계의 structured-search → `[]` | [ ] | ⏳ |
+| 11 | 태그 `project=codyssey-aio-b31` 로 남은 것 전체 | 상단 검색창 | `cleanup.sh infra` 10단계의 structured-search → `[]` | [ ] | ⏳ |
 | 12 | 정책 b31-least-privilege (IAM 정책) — 관리자 | Identity & Security → Policies (root 구획) | `oci iam policy list --compartment-id <TENANCY_OCID> --name b31-least-privilege` → 빈 결과 | [ ] | ⏳ |
 | 13 | 사용자 b31-operator · 그룹 b31-operators (IAM 사용자) — 관리자 | Identity & Security → Domains → Default domain → User management | 콘솔 목록에 없음(사용자의 API 키도 함께 사라진다) | [ ] | ⏳ |
-| 14 | 구획 codyssey-b31 — 관리자, 마지막 | Identity & Security → Compartments | `oci iam compartment get --compartment-id <COMPARTMENT_ID> --query 'data."lifecycle-state"'` → `"DELETED"`(수 분~수십 분 걸린다. 그동안 `DELETING`) | [ ] | ⏳ |
+| 14 | 구획 codyssey-aio-b31 — 관리자, 마지막 | Identity & Security → Compartments | `oci iam compartment get --compartment-id <COMPARTMENT_ID> --query 'data."lifecycle-state"'` → `"DELETED"`(수 분~수십 분 걸린다. 그동안 `DELETING`) | [ ] | ⏳ |
 | 15 | 비용 확인 (Billing Dashboard) | Billing & Cost Management → Cost Analysis | 실습 기간 필터에서 금액 0 — 스크린샷을 `docs/screenshots/` 에 | [ ] | ⏳ |
 | 16 | 내 PC 의 흔적 | — | `.b31-state.env` 삭제, `~/.ssh/b31`(SSH 키)·`~/.oci/`(API 키)는 더 쓰지 않으면 삭제 | [ ] | ⏳ |
 

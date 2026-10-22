@@ -86,7 +86,7 @@ class PolicyTest(unittest.TestCase):
     statements = policy_statements()
     shape = re.compile(
         r"^Allow group b31-operators to (inspect|read|use|manage) ([a-z-]+) "
-        r"in (compartment codyssey-b31|tenancy)$"
+        r"in (compartment codyssey-aio-b31|tenancy)$"
     )
 
     def test_every_statement_is_scoped(self):
@@ -99,7 +99,7 @@ class PolicyTest(unittest.TestCase):
         for s in self.statements:
             m = self.shape.match(s)
             if m and m.group(1) == "manage":
-                self.assertEqual(m.group(3), "compartment codyssey-b31", s)
+                self.assertEqual(m.group(3), "compartment codyssey-aio-b31", s)
 
     def test_tenancy_wide_is_inspect_or_cloud_shell_only(self):
         for s in self.statements:
@@ -113,8 +113,8 @@ class PolicyTest(unittest.TestCase):
 
     def test_required_families_present(self):
         joined = "\n".join(self.statements)
-        self.assertIn("manage virtual-network-family in compartment codyssey-b31", joined)
-        self.assertIn("manage instance-family in compartment codyssey-b31", joined)
+        self.assertIn("manage virtual-network-family in compartment codyssey-aio-b31", joined)
+        self.assertIn("manage instance-family in compartment codyssey-aio-b31", joined)
 
     def test_no_admin_or_unrelated_services(self):
         banned = ["all-resources", "object-family", "objectstorage", "buckets", "database",

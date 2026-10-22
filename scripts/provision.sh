@@ -10,7 +10,7 @@ usage() {
 사용법: bash scripts/provision.sh STAGE [--apply] [옵션]
 
 STAGE
-  iam         (관리자) 실습 구획 codyssey-b31 + 최소권한 정책 b31-least-privilege
+  iam         (관리자) 실습 구획 codyssey-aio-b31 + 최소권한 정책 b31-least-privilege
               먼저 콘솔에서 그룹 b31-operators 를 만들어 둔다(README 따라 하기 6단계)
   infra       (실습 사용자) VCN → IGW → 라우트 테이블 → 보안 목록 → 서브넷 → NSG → 인스턴스
   reserve-ip  (선택, verify 성공 뒤) 임시 공인 IP 를 예약 공인 IP(= Elastic IP)로 바꾼다

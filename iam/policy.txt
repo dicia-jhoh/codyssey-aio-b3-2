@@ -5,7 +5,7 @@
 #           아래 '#' 아닌 줄만 붙여 넣는다. scripts/provision.sh iam 은 이 파일을 그대로 읽는다.
 #
 # 원칙
-#   - 리소스를 만들고 지우는 권한(manage)은 실습 구획 codyssey-b31 안으로만 묶는다.
+#   - 리소스를 만들고 지우는 권한(manage)은 실습 구획 codyssey-aio-b31 안으로만 묶는다.
 #   - tenancy 범위는 "보기(inspect)"와 "도구(Cloud Shell)"만 — 남의 구획 리소스는 못 만진다.
 #   - Object Storage(S3 대응)·Database(RDS 대응)·IAM 관리·all-resources 는 한 줄도 없다.
 #   - 관리자 그룹(Administrators)에 사용자를 넣지 않는다(AdministratorAccess 대응 금지).
@@ -15,15 +15,15 @@
 Allow group b31-operators to inspect compartments in tenancy
 
 # 네트워크(VPC·서브넷·IGW·라우트 테이블·보안 목록·NSG·공인 IP 대응) — 실습 구획 안에서만
-Allow group b31-operators to manage virtual-network-family in compartment codyssey-b31
+Allow group b31-operators to manage virtual-network-family in compartment codyssey-aio-b31
 
 # 인스턴스(EC2 대응) 생성·조회·태그·종료 — 실습 구획 안에서만
-Allow group b31-operators to manage instance-family in compartment codyssey-b31
+Allow group b31-operators to manage instance-family in compartment codyssey-aio-b31
 
 # 부트 볼륨(EBS 대응) — 인스턴스를 띄울 때 붙이는 데 필요(Oracle 문서의 인스턴스 생성 표준 정책).
 # use 는 만들기/지우기를 뺀 단계다. 종료 때 부트 볼륨이 권한 부족으로 남으면
 # docs/troubleshooting.md 사례 3 을 보고 관리자가 지운다(⏳ 실측 때 확인).
-Allow group b31-operators to use volume-family in compartment codyssey-b31
+Allow group b31-operators to use volume-family in compartment codyssey-aio-b31
 
 # Cloud Shell(브라우저 터미널, oci CLI 내장) — provision.sh 를 Cloud Shell 에서 돌릴 때만 필요
 Allow group b31-operators to use cloud-shell in tenancy

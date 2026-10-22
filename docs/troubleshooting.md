@@ -105,7 +105,7 @@ oci network security-list get --security-list-id <SL_ID> --query 'data."ingress-
 | 증상(문제 상황) | `cleanup.sh infra --apply` 2단계 부트 볼륨 확인이 `[]` 가 아니라 `b31-web (Boot Volume)` 같은 이름을 돌려준다. 또는 종료 명령이 `NotAuthorizedOrNotFound` 로 실패한다 |
 | 원인 가설 | ① 콘솔에서 종료할 때 「Permanently delete the attached boot volume」 체크를 빼먹었다 ② 실습 그룹 정책이 `use volume-family` 라 부트 볼륨 **삭제** 권한(manage)이 없다 |
 | 검증 방법 | 아래 명령으로 남은 부트 볼륨을 본다. 종료 명령의 오류 원문에 `BOOT_VOLUME_DELETE` 같은 권한 이름이 나오는지 본다 |
-| 조치 내용 | ① 이면 콘솔 Storage → Block Storage → Boot Volumes 에서 그 볼륨을 Terminate ② 이면 관리자 계정이 지우고, 정책을 `manage volume-family in compartment codyssey-b31` 로 올릴지 기록과 함께 판단(실습 구획 한정이면 최소권한 원칙 안) |
+| 조치 내용 | ① 이면 콘솔 Storage → Block Storage → Boot Volumes 에서 그 볼륨을 Terminate ② 이면 관리자 계정이 지우고, 정책을 `manage volume-family in compartment codyssey-aio-b31` 로 올릴지 기록과 함께 판단(실습 구획 한정이면 최소권한 원칙 안) |
 | 결과 | ⏳ 실측 후 이 자리에 |
 | 재발 방지 | `cleanup.sh` 가 종료 때 `--preserve-boot-volume false` 를 주고, 바로 다음 단계에서 남은 부트 볼륨을 검색한다. `docs/cleanup-checklist.md` 2번 항목 |
 

@@ -109,7 +109,7 @@ AI/SW 기초 · 클라우드와 AI API
    ```text
    미리보기 — 아무것도 만들지 않는다. 실제로 만들려면 --apply
 
-   == 0 구획 codyssey-b31 의 OCID 찾기
+   == 0 구획 codyssey-aio-b31 의 OCID 찾기
    == 1/9 가용 도메인·Ubuntu 24.04 이미지 고르기
    == 2/9 VCN(= AWS VPC) 10.0.0.0/16
    == 3/9 인터넷 게이트웨이(= AWS IGW) — VCN 에 붙인다
@@ -125,34 +125,34 @@ AI/SW 기초 · 클라우드와 AI API
    ```text
    미리보기 — 아무것도 만들지 않는다. 실제로 만들려면 --apply
 
-   == 0 구획 codyssey-b31 의 OCID 찾기
-   + oci --region ap-seoul-1 iam compartment list --compartment-id '<TENANCY_OCID>' --name codyssey-b31 --lifecycle-state ACTIVE --query 'data[0].id' --raw-output
+   == 0 구획 codyssey-aio-b31 의 OCID 찾기
+   + oci --region ap-seoul-1 iam compartment list --compartment-id '<TENANCY_OCID>' --name codyssey-aio-b31 --lifecycle-state ACTIVE --query 'data[0].id' --raw-output
 
    == 1/9 가용 도메인·Ubuntu 24.04 이미지 고르기
    + oci --region ap-seoul-1 iam availability-domain list --compartment-id '<COMPARTMENT_ID>' --query 'data[0].name' --raw-output
    + oci --region ap-seoul-1 compute image list --compartment-id '<COMPARTMENT_ID>' --operating-system 'Canonical Ubuntu' --operating-system-version 24.04 --shape VM.Standard.E2.1.Micro --sort-by TIMECREATED --sort-order DESC --query 'data[0].id' --raw-output
 
    == 2/9 VCN(= AWS VPC) 10.0.0.0/16
-   + oci --region ap-seoul-1 network vcn create --compartment-id '<COMPARTMENT_ID>' --cidr-blocks '["10.0.0.0/16"]' --display-name b31-vcn --dns-label b31vcn --freeform-tags '{"project":"codyssey-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
+   + oci --region ap-seoul-1 network vcn create --compartment-id '<COMPARTMENT_ID>' --cidr-blocks '["10.0.0.0/16"]' --display-name b31-vcn --dns-label b31vcn --freeform-tags '{"project":"codyssey-aio-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
 
    == 3/9 인터넷 게이트웨이(= AWS IGW) — VCN 에 붙인다
-   + oci --region ap-seoul-1 network internet-gateway create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --is-enabled true --display-name b31-igw --freeform-tags '{"project":"codyssey-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
+   + oci --region ap-seoul-1 network internet-gateway create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --is-enabled true --display-name b31-igw --freeform-tags '{"project":"codyssey-aio-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
 
    == 4/9 라우트 테이블 — 0.0.0.0/0 → IGW
-   + oci --region ap-seoul-1 network route-table create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --display-name b31-rt-public --route-rules '[{"destination":"0.0.0.0/0","destinationType":"CIDR_BLOCK","networkEntityId":"<IGW_ID>"}]' --freeform-tags '{"project":"codyssey-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
+   + oci --region ap-seoul-1 network route-table create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --display-name b31-rt-public --route-rules '[{"destination":"0.0.0.0/0","destinationType":"CIDR_BLOCK","networkEntityId":"<IGW_ID>"}]' --freeform-tags '{"project":"codyssey-aio-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
 
    == 5/9 빈 보안 목록 — 기본 보안 목록(22 를 0.0.0.0/0 에 연다) 대신 붙인다. 규칙은 NSG 한 곳에만
-   + oci --region ap-seoul-1 network security-list create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --display-name b31-sl-empty --ingress-security-rules '[]' --egress-security-rules '[]' --freeform-tags '{"project":"codyssey-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
+   + oci --region ap-seoul-1 network security-list create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --display-name b31-sl-empty --ingress-security-rules '[]' --egress-security-rules '[]' --freeform-tags '{"project":"codyssey-aio-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
 
    == 6/9 퍼블릭 서브넷 10.0.1.0/24 — 위 라우트 테이블·빈 보안 목록 연결
-   + oci --region ap-seoul-1 network subnet create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --cidr-block 10.0.1.0/24 --display-name b31-subnet-public --dns-label pub --route-table-id '<RT_ID>' --security-list-ids '["<SL_ID>"]' --prohibit-public-ip-on-vnic false --freeform-tags '{"project":"codyssey-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
+   + oci --region ap-seoul-1 network subnet create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --cidr-block 10.0.1.0/24 --display-name b31-subnet-public --dns-label pub --route-table-id '<RT_ID>' --security-list-ids '["<SL_ID>"]' --prohibit-public-ip-on-vnic false --freeform-tags '{"project":"codyssey-aio-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
 
    == 7/9 NSG(= AWS 보안 그룹) — 80 은 모두, 22 는 203.0.113.7/32 만, 나가는 건 모두
-   + oci --region ap-seoul-1 network nsg create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --display-name b31-nsg-web --freeform-tags '{"project":"codyssey-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
+   + oci --region ap-seoul-1 network nsg create --compartment-id '<COMPARTMENT_ID>' --vcn-id '<VCN_ID>' --display-name b31-nsg-web --freeform-tags '{"project":"codyssey-aio-b31"}' --wait-for-state AVAILABLE --query data.id --raw-output
    + oci --region ap-seoul-1 network nsg rules add --nsg-id '<NSG_ID>' --security-rules '[{"direction":"INGRESS","protocol":"6","source":"0.0.0.0/0","sourceType":"CIDR_BLOCK","tcpOptions":{"destinationPortRange":{"min":80,"max":80}},"description":"HTTP from anywhere"},{"direction":"INGRESS","protocol":"6","source":"203.0.113.7/32","sourceType":"CIDR_BLOCK","tcpOptions":{"destinationPortRange":{"min":22,"max":22}},"description":"SSH from my IP only"},{"direction":"EGRESS","protocol":"all","destination":"0.0.0.0/0","destinationType":"CIDR_BLOCK","description":"outbound for apt and curl"}]'
 
    == 8/9 인스턴스(= AWS EC2) VM.Standard.E2.1.Micro — cloud-init 이 nginx 를 깐다
-   + oci --region ap-seoul-1 compute instance launch --compartment-id '<COMPARTMENT_ID>' --availability-domain '<AD>' --shape VM.Standard.E2.1.Micro --image-id '<IMAGE_ID>' --subnet-id '<SUBNET_ID>' --nsg-ids '["<NSG_ID>"]' --assign-public-ip true --display-name b31-web --hostname-label web --ssh-authorized-keys-file ~/.ssh/b31.pub --user-data-file scripts/cloud-init.yaml --freeform-tags '{"project":"codyssey-b31"}' --wait-for-state RUNNING --query data.id --raw-output
+   + oci --region ap-seoul-1 compute instance launch --compartment-id '<COMPARTMENT_ID>' --availability-domain '<AD>' --shape VM.Standard.E2.1.Micro --image-id '<IMAGE_ID>' --subnet-id '<SUBNET_ID>' --nsg-ids '["<NSG_ID>"]' --assign-public-ip true --display-name b31-web --hostname-label web --ssh-authorized-keys-file ~/.ssh/b31.pub --user-data-file scripts/cloud-init.yaml --freeform-tags '{"project":"codyssey-aio-b31"}' --wait-for-state RUNNING --query data.id --raw-output
 
    == 9/9 공인 IP 확인
    + oci --region ap-seoul-1 compute instance list-vnics --instance-id '<INSTANCE_ID>' --query 'data[0]."public-ip"' --raw-output
@@ -222,8 +222,8 @@ AI/SW 기초 · 클라우드와 AI API
    🆘 카드 확인에서 막히면 다른 카드로 다시 한다. 가입 승인에 몇 시간 걸리기도 한다.
 
 7. **(관리자) 실습 구획을 만든다.** ☰(왼쪽 위 메뉴) → **Identity & Security** → **Compartments** → **Create Compartment**.
-   Name `codyssey-b31`, Description `B3-1 실습 구획`, Parent Compartment = root(테넌시 이름) → **Create Compartment**.
-   👀 확인할 것: 목록에 `codyssey-b31` 이 **Active** 로 보인다.
+   Name `codyssey-aio-b31`, Description `B3-1 실습 구획`, Parent Compartment = root(테넌시 이름) → **Create Compartment**.
+   👀 확인할 것: 목록에 `codyssey-aio-b31` 이 **Active** 로 보인다.
    💬 구획은 「이 실습 물건만 담는 상자」다. 권한도 이 상자 안으로만 묶고, 끝나면 상자째 지운다.
 
 8. **(관리자) 실습 그룹과 실습 사용자를 만든다.** ☰ → **Identity & Security** → **Domains** → **Default domain** → **User management** 탭.
@@ -240,9 +240,9 @@ AI/SW 기초 · 클라우드와 AI API
    👀 아래 여섯 줄이 나온다(실제 출력).
    ```text
    Allow group b31-operators to inspect compartments in tenancy
-   Allow group b31-operators to manage virtual-network-family in compartment codyssey-b31
-   Allow group b31-operators to manage instance-family in compartment codyssey-b31
-   Allow group b31-operators to use volume-family in compartment codyssey-b31
+   Allow group b31-operators to manage virtual-network-family in compartment codyssey-aio-b31
+   Allow group b31-operators to manage instance-family in compartment codyssey-aio-b31
+   Allow group b31-operators to use volume-family in compartment codyssey-aio-b31
    Allow group b31-operators to use cloud-shell in tenancy
    Allow group b31-operators to use cloud-shell-public-network in tenancy
    ```
@@ -251,7 +251,7 @@ AI/SW 기초 · 클라우드와 AI API
    💬 「네트워크·인스턴스는 **이 구획 안에서만** 만들고 지울 수 있다. 나머지 테넌시 전체에서는 **구획 이름 보기와 Cloud Shell** 만 된다」는 뜻이다. 자세한 근거는 [4절](#4-권한iam-최소권한).
 
 10. **실습 사용자로 바꿔 들어간다.** 관리자는 로그아웃 → 8단계 활성화 메일의 링크로 실습 사용자 비밀번호를 정하고 MFA 등록 → 로그인.
-    오른쪽 위 **리전**이 `South Korea Central (Seoul)` 인지, 각 목록 화면 왼쪽 **Compartment** 가 `codyssey-b31` 인지 확인한다.
+    오른쪽 위 **리전**이 `South Korea Central (Seoul)` 인지, 각 목록 화면 왼쪽 **Compartment** 가 `codyssey-aio-b31` 인지 확인한다.
     👀 확인할 것: ☰ → Identity & Security → Policies 를 열면 권한이 없어 목록이 비거나 거부된다 — 관리자 권한이 **없다**는 증거다.
 
 11. **내 PC 에서 SSH 키를 만들고 내 공인 IP 를 확인한다.**
@@ -265,7 +265,7 @@ AI/SW 기초 · 클라우드와 AI API
     💬 **개인키(`b31`)는 다시 발급할 수 없다고 생각하고** 잘 둔다. 클라우드에는 공개키(`b31.pub`)만 올린다. 와이파이를 바꾸면 내 IP 도 바뀐다 — 그러면 15단계 22번 규칙을 고친다.
 
 12. **VCN(= VPC) 을 만든다.** ☰ → **Networking** → **Virtual cloud networks** → **Create VCN**(⚠ 「Start VCN Wizard」 말고).
-    Name `b31-vcn`, Compartment `codyssey-b31`, IPv4 CIDR Blocks `10.0.0.0/16`, DNS label `b31vcn` → **Create VCN**.
+    Name `b31-vcn`, Compartment `codyssey-aio-b31`, IPv4 CIDR Blocks `10.0.0.0/16`, DNS label `b31vcn` → **Create VCN**.
     👀 확인할 것: 상태 **Available**.
     💬 마법사(Wizard)는 사설 서브넷·NAT Gateway·Service Gateway 까지 같이 만들어 정리할 게 늘어난다. 원문은 퍼블릭 서브넷 1개만 요구한다.
 
@@ -295,7 +295,7 @@ AI/SW 기초 · 클라우드와 AI API
     👀 확인할 것: 서브넷 상세에 Route Table `b31-rt-public`, Security Lists `b31-sl-empty` 하나.
 
 17. **인스턴스(= EC2) 를 만든다.** ☰ → **Compute** → **Instances** → **Create instance**:
-    - Name `b31-web`, Compartment `codyssey-b31`
+    - Name `b31-web`, Compartment `codyssey-aio-b31`
     - **Image** → Change image → **Ubuntu** → `Canonical Ubuntu 24.04` → Select
     - **Shape** → Change shape → Virtual machine → **Specialty and previous generation** → `VM.Standard.E2.1.Micro`(**Always Free-eligible** 표시 확인) → Select
     - **Networking** → Existing VCN `b31-vcn`, Subnet `b31-subnet-public`, **Use network security groups** 체크 → `b31-nsg-web`, **Automatically assign public IPv4 address** 켜기
@@ -356,7 +356,7 @@ AI/SW 기초 · 클라우드와 AI API
 | Route Table `0.0.0.0/0 → IGW` | **Route Table** 같은 규칙 | `b31-rt-public` | — |
 | Security Group | **NSG**(Network Security Group) | `b31-nsg-web`: 80←`0.0.0.0/0`, 22←`내IP/32`, OUT all | OCI 는 **보안 목록 ∪ NSG** 로 적용 → 기본 보안 목록(22 전체 공개)을 빼고 **빈 보안 목록** `b31-sl-empty` 를 붙였다 |
 | (해당 없음) | **VM 안 iptables** | cloud-init runcmd 1·2 | ⚠ **OCI 고유 함정**: Oracle 제공 Ubuntu 이미지는 `rules.v4` 에 기본 `REJECT` 가 있어 NSG 만 열어서는 80 이 안 열린다 |
-| IAM 사용자/역할 + 정책 | **IAM 사용자 + 그룹 + 정책**(Identity Domain) | 사용자 `b31-operator` ∈ 그룹 `b31-operators`, 정책 [`iam/policy.txt`](iam/policy.txt) | 실습 구획 `codyssey-b31` 한정 `manage instance-family`·`manage virtual-network-family` + 필요한 읽기만 |
+| IAM 사용자/역할 + 정책 | **IAM 사용자 + 그룹 + 정책**(Identity Domain) | 사용자 `b31-operator` ∈ 그룹 `b31-operators`, 정책 [`iam/policy.txt`](iam/policy.txt) | 실습 구획 `codyssey-aio-b31` 한정 `manage instance-family`·`manage virtual-network-family` + 필요한 읽기만 |
 | AdministratorAccess 금지 | **Administrators 그룹에 넣지 않기** | 8단계 확인 항목 | — |
 | 루트 계정 미사용 | 가입 계정(테넌시 관리자)은 IAM 준비·정리에만 | 7~9·20단계 | OCI 에 AWS 식 「루트 사용자」는 없고 가입 계정이 Administrators 그룹이다 |
 | EC2 t2/t3.micro | **Compute 인스턴스 `VM.Standard.E2.1.Micro`** | Always Free(AMD 1 OCPU·1GB) | 1GB 메모리라 nginx 정적 서빙엔 충분 |
@@ -436,9 +436,9 @@ runcmd:
 
 | 문장 | 범위 | 왜 필요한가 | 원문 대응 |
 |---|---|---|---|
-| `manage virtual-network-family` | 구획 `codyssey-b31` | VCN·서브넷·IGW·라우트·보안 목록·NSG·공인 IP 생성·조회·태그·삭제 | VPC/Security Group 구성 |
-| `manage instance-family` | 구획 `codyssey-b31` | 인스턴스 생성·조회·태그·종료 | EC2 |
-| `use volume-family` | 구획 `codyssey-b31` | 인스턴스에 부트 볼륨을 붙이는 데 필요(Oracle 문서의 인스턴스 생성 표준 정책). 만들기·지우기는 빠진 단계 | EBS |
+| `manage virtual-network-family` | 구획 `codyssey-aio-b31` | VCN·서브넷·IGW·라우트·보안 목록·NSG·공인 IP 생성·조회·태그·삭제 | VPC/Security Group 구성 |
+| `manage instance-family` | 구획 `codyssey-aio-b31` | 인스턴스 생성·조회·태그·종료 | EC2 |
+| `use volume-family` | 구획 `codyssey-aio-b31` | 인스턴스에 부트 볼륨을 붙이는 데 필요(Oracle 문서의 인스턴스 생성 표준 정책). 만들기·지우기는 빠진 단계 | EBS |
 | `inspect compartments` | tenancy | 구획 이름 목록만 보기 — 콘솔 구획 선택, 스크립트의 이름→번호 조회 | (읽기) |
 | `use cloud-shell`, `use cloud-shell-public-network` | tenancy | Cloud Shell 로 스크립트를 돌릴 때만 | (도구) |
 
@@ -460,7 +460,7 @@ runcmd:
 ## 6. 운영 안정성(과금 방지)
 > 🧒 이사 나갈 때 들인 순서의 반대로 짐을 빼고, 관리비 고지서(Cost Analysis)가 0원인지 본다.
 
-- **생성 시점부터 추적**: `provision.sh infra` 가 만드는 인프라마다 태그 `project=codyssey-b31` 을 붙이고(구획·정책은 관리자 단계에서 따로 지우므로 태그 없음), 번호(OCID)를 `.b31-state.env` 에 적는다(gitignore — 계정 식별자라 커밋하지 않는다).
+- **생성 시점부터 추적**: `provision.sh infra` 가 만드는 인프라마다 태그 `project=codyssey-aio-b31` 을 붙이고(구획·정책은 관리자 단계에서 따로 지우므로 태그 없음), 번호(OCID)를 `.b31-state.env` 에 적는다(gitignore — 계정 식별자라 커밋하지 않는다).
 - **역순 삭제**: [`scripts/cleanup.sh`](scripts/cleanup.sh) 는 인스턴스(부트 볼륨 함께) → 부트 볼륨 남았는지 → 예약 IP → NSG → 서브넷 → 보안 목록 → 라우트 → IGW → VCN → 태그 검색. `test_delete_order_mirrors_create_order` 가 「삭제 순서 = 생성 순서의 역순」을 단언한다.
 - **중간에 멈춰도 안전**: 지운 항목은 상태 파일에서 빠지고, 실패하면 거기서 멈춘다. 고친 뒤 같은 명령을 다시 돌리면 남은 것부터 이어서 지운다(`test_failure_keeps_undeleted_ids_and_rerun_resumes`).
 - **원문 최소 항목**: EC2·EBS·Elastic IP·IGW·VPC → 체크리스트 1·2·3·8·9번. NAT Gateway·ELB/ALB·RDS 는 만들지 않음(10번에서 확인).
@@ -521,7 +521,7 @@ python3 -m unittest -v
 | # | 질문 | 답 (이 저장소의 예) |
 |---|---|---|
 | 1 | VPC·Subnet·Route Table·IGW 의 역할과 트래픽 흐름 | **VCN(VPC)** 은 나만 쓰는 사설 주소 공간 `10.0.0.0/16` — 바깥과 끊긴 울타리다. **서브넷** `10.0.1.0/24` 은 그 안을 나눈 구역으로, 인스턴스는 여기 사설 IP(`10.0.1.x`)를 받는다. **IGW** 는 울타리에 낸 유일한 대문으로, 공인 IP ↔ 사설 IP 를 1:1 로 바꿔 준다. **라우트 테이블**은 서브넷에서 나가는 패킷의 길 안내판 — `0.0.0.0/0 → b31-igw` 가 「모르는 주소는 전부 대문으로」라는 뜻이다. 흐름: 인터넷 → 공인 IP → IGW(사설 IP 로 바꿈) → 서브넷 → NSG → 인스턴스, 응답·아웃바운드는 인스턴스 → 라우트 테이블 → IGW → 인터넷([1절 그림](#1-네트워크-구성)) |
-| 2 | Security Group 과 IAM 의 차이, 최소 권한 | **보안 그룹(NSG)** 은 **네트워크 패킷**을 거른다 — 「어느 IP 에서 어느 포트로 들어오나」(80←모두, 22←내 IP). **IAM** 은 **사람·프로그램의 API 요청**을 거른다 — 「누가 어떤 리소스를 만들고 지울 수 있나」. NSG 가 잘못되면 서버가 털리고, IAM 이 잘못되면 계정이 털린다. 최소 권한은 「지금 할 일에 필요한 것만, 필요한 범위에서만」: 이 실습은 `manage` 를 **구획 `codyssey-b31` 안의 네트워크·인스턴스**로만 줬고, tenancy 전체는 보기·Cloud Shell 만. 키가 새도 피해가 실습 구획을 못 넘는다 |
+| 2 | Security Group 과 IAM 의 차이, 최소 권한 | **보안 그룹(NSG)** 은 **네트워크 패킷**을 거른다 — 「어느 IP 에서 어느 포트로 들어오나」(80←모두, 22←내 IP). **IAM** 은 **사람·프로그램의 API 요청**을 거른다 — 「누가 어떤 리소스를 만들고 지울 수 있나」. NSG 가 잘못되면 서버가 털리고, IAM 이 잘못되면 계정이 털린다. 최소 권한은 「지금 할 일에 필요한 것만, 필요한 범위에서만」: 이 실습은 `manage` 를 **구획 `codyssey-aio-b31` 안의 네트워크·인스턴스**로만 줬고, tenancy 전체는 보기·Cloud Shell 만. 키가 새도 피해가 실습 구획을 못 넘는다 |
 | 3 | 외부 요청이 웹 서버까지 오려면 | 다섯 관문을 **전부** 통과해야 한다: ① 인스턴스에 **공인 IP**(17단계 자동 할당) ② 서브넷 **라우트** `0.0.0.0/0 → IGW`(응답이 돌아 나갈 길) + IGW 활성 ③ **NSG** 80←`0.0.0.0/0` (그리고 서브넷 보안 목록이 막거나 22 를 넓게 열지 않을 것) ④ **VM 안 iptables** 80 허용(OCI 고유) ⑤ **nginx** 가 80 에서 실행 중. 하나라도 빠지면 바깥에서는 「연결 실패」 하나로만 보여서, 바깥→안쪽 순으로 하나씩 지워 나간다 |
 | 4 | 트러블슈팅 과정 | **증상**을 정확히 적고(「localhost 는 200, 밖에서는 시간 초과」) → 가능한 **가설**을 관문 순서대로 나열 → 가설마다 **검증 명령**을 하나씩(NSG 규칙 조회 → 라우트 조회 → `iptables -L --line-numbers` → `tcpdump` 로 패킷 도착 여부 → nginx access.log) → 맞은 가설만 **조치** → 같은 검증으로 **결과** 확인 → **재발 방지**는 사람이 기억하는 대신 코드로(cloud-init 에 iptables 처리, verify.sh 가 매번 확인). [docs/troubleshooting.md](docs/troubleshooting.md) 사례 1이 이 틀이다(결과 ⏳) |
 | 5 | 과금 요인과 안전한 정리 순서 | 대표 요인: 켜 둔 **인스턴스**, 인스턴스를 지워도 남는 **볼륨**, 안 써도 잡히는 **예약 IP·NAT Gateway·로드밸런서**, 무료 한도 초과. 정리는 **붙잡는 쪽부터** — 인스턴스(볼륨 함께) → NSG → 서브넷 → 보안 목록 → 라우트(IGW 를 가리키는 규칙) → IGW → VCN → (관리자) 정책 → 구획. 순서를 어기면 「사용 중이라 못 지움」 오류가 나고, 거기서 포기하면 남은 게 과금된다. 끝나면 태그 검색 0건 + Cost Analysis 0원으로 확인([6절](#6-운영-안정성과금-방지)) |
@@ -567,7 +567,7 @@ python3 -m unittest -v
 | OCI CLI (`oci`) | OCI 를 명령으로 다루는 프로그램 | 전화 주문 |
 | 미리보기(dry-run) | 실제로 하지 않고 할 일만 보여 주기 | 견적서 |
 | 상태 파일 `.b31-state.env` | 만든 리소스 번호 기록. 정리 때 읽는다 | 짐 목록 |
-| 태그 | 리소스에 붙이는 이름표(`project=codyssey-b31`) | 이삿짐 스티커 |
+| 태그 | 리소스에 붙이는 이름표(`project=codyssey-aio-b31`) | 이삿짐 스티커 |
 | Cost Analysis | OCI 비용 화면 | 관리비 고지서 |
 | 테스트용 예시 IP `203.0.113.x` | 문서에만 쓰라고 정해 둔 주소 범위(실제 누구의 IP 도 아니다) | 「홍길동」 |
 
